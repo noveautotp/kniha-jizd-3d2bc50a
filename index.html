@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kniha jízd Renault</title>
+<meta name="claude:search" content="Přehled najetých kilometrů osobního auta: velký stav tachometru, kilometry za dnešek, týden a měsíc, sloupce po měsících a seznam pohybů vozu po dnech s obcí, kde auto zaparkovalo. Jen pro čtení, data se doplňují automaticky. Podobá se knize jízd nebo palubnímu počítači.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="data-hash" content="24be82a46d4de0bc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* IDEA: palubní deska večer – hluboká modř, korálové zvýraznění, velké číslice tachometru */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#0b1820);--panel:light-dark(#fff,#13242e);--ink:light-dark(#13212a,#eaf1f4);--mute:light-dark(#5b6870,#93a5ae);--line:light-dark(#e3dfd9,#22343e);--deep:#0e2a3b;--acc:#ff7a59;--acc2:light-dark(#c8492b,#ff9a7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n{font-weight:800;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 12px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:#fff;padding:22px 0 26px}
+.th{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.th h1{font-size:clamp(28px,7vw,40px);margin:0}
+.plate{display:flex;border:2px solid #fff;border-radius:6px;background:#fff;color:#111;font:800 16px/1 Manrope,sans-serif;letter-spacing:.05em;overflow:hidden;white-space:nowrap}
+.plate b{background:#2a4ea3;color:#fff;font-size:10px;padding:4px;display:flex;align-items:flex-end}
+.plate span{padding:6px 9px}
+.odo{display:flex;gap:4px;margin:22px 0 10px;flex-wrap:wrap}
+.odo i{font:800 clamp(38px,12vw,72px)/1 Manrope,sans-serif;font-style:normal;background:#07161f;border:1px solid #24414f;border-radius:8px;padding:8px 8px 6px;min-width:.85em;text-align:center;color:#56707c}
+.odo i.on{color:#fff}
+.odo em{font:600 18px/1 Manrope,sans-serif;font-style:normal;align-self:flex-end;margin-left:6px;color:#9db3bd}
+.kde{display:flex;align-items:center;gap:10px;font-size:17px;color:#d7e3e8}
+.kde .dot{width:12px;height:12px;border-radius:50%;background:var(--acc);flex:none;box-shadow:0 0 0 5px rgba(255,122,89,.22)}
+.kde strong{color:#fff}
+</style>
+<header class="top"><div class="w">
+  <div class="th"><h1 id="nazev">Kniha jízd</h1><div class="plate" id="plate" hidden><b>CZ</b><span id="plateT"></span></div></div>
+  <div class="odo" id="odo" aria-label="Stav tachometru"></div>
+  <div class="kde"><span class="dot" aria-hidden="true"></span><span id="kde">Čekám na první data z vozu…</span></div>
+</div></header>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 26px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.st .n{display:block;font-size:clamp(26px,7.5vw,40px);white-space:nowrap}
+.st.hl{background:var(--acc);border-color:var(--acc);color:#2b0d03}
+.st.hl .mute{color:#5a2414}
+</style>
+<main class="w">
+<section class="stats" aria-label="Najeté kilometry">
+  <div class="st"><span class="mute">Dnes</span><span class="n" id="sD">–</span><span class="mute">km</span></div>
+  <div class="st"><span class="mute">Tento týden</span><span class="n" id="sT">–</span><span class="mute">km</span></div>
+  <div class="st hl"><span class="mute" id="sML">Tento měsíc</span><span class="n" id="sM">–</span><span class="mute">km</span></div>
+</section>
+
+<style>
+.mes{margin-bottom:30px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) 74px;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}
+.bar{height:22px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--deep);border-radius:6px}
+:root[data-theme=dark] .bar i{background:#5f8fa6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#5f8fa6}}
+.row.cur .bar i{background:var(--acc)}
+.row b{text-align:right;font-weight:800;white-space:nowrap}
+</style>
+<section class="mes">
+  <h2>Po měsících</h2>
+  <div id="mes"></div>
+</section>
+
+<style>
+.day{margin-bottom:20px}
+.day h3{display:flex;justify-content:space-between;font-size:17px;margin:0 0 8px;font-weight:800}
+.day h3 span:last-child{color:var(--acc2)}
+.p{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:6px}
+.p .t{font-weight:600;font-size:15px;color:var(--mute);white-space:nowrap}
+.p .r{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .k{font-weight:800;font-size:18px;white-space:nowrap}
+.p small{display:block;color:var(--mute);font-size:13px;white-space:normal}
+.more{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 16px Manrope,sans-serif;cursor:pointer;margin-top:6px}
+.more:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+@media(max-width:420px){.p{grid-template-columns:minmax(0,1fr) auto}.p .t{grid-column:1/-1}}
+</style>
+<section>
+  <h2>Pohyby vozu</h2>
+  <p class="mute" style="margin:-6px 0 14px">Časy jsou přibližné (± 15 minut), obec je místo, kde auto zaparkovalo.</p>
+  <div id="list"><div class="empty">Zatím žádné pohyby.</div></div>
+  <button class="more" id="more" type="button" hidden>Zobrazit starší</button>
+</section>
+
+<style>
+footer{padding:28px 0 40px;color:var(--mute);font-size:14px}
+</style>
+<footer class="w" id="foot"></footer>
+</main>
+
+<script>
+{
+const D={"vuz": "AUSTRAL", "spz": "", "tachometr": 169, "obec": "Teplice", "obec_od": "2026-12-18T14:11:59+00:00", "jede": false, "sledovano_od": "2026-12-18T19:22:10+00:00", "mesice": {}, "pohyby": [], "aktualizovano": "2026-12-18T19:52:15+00:00", "otisk": "24be82a46d4de0bc"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const km=n=>(Math.round((n||0)*10)/10).toLocaleString('cs-CZ');
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const MES=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
+const DNY=['neděle','pondělí','úterý','středa','čtvrtek','pátek','sobota'];
+const fd=d=>d.getDate()+'. '+(d.getMonth()+1)+'.';
+const kdy=d=>{const t=new Date();const y=new Date(t);y.setDate(t.getDate()-1);
+  return dk(d)===dk(t)?'dnes '+hm(d):dk(d)===dk(y)?'včera '+hm(d):fd(d)+' '+hm(d)};
+
+if(D){
+  const P=(D.pohyby||[]).map(p=>({...p,a:new Date(p.od),b:new Date(p.do)})).sort((x,y)=>y.a-x.a);
+  $('nazev').textContent=D.vuz||'Kniha jízd';
+  if(D.spz){$('plate').hidden=false;$('plateT').textContent=D.spz}
+  const s=D.tachometr!=null?String(D.tachometr).padStart(6,'0'):'------';let lead=true;
+  $('odo').innerHTML=[...s].map((c,i)=>{if(c!=='0'||i===s.length-1)lead=false;return '<i class="'+(lead?'':'on')+'">'+esc(c)+'</i>'}).join('')+'<em>km</em>';
+  $('kde').innerHTML=D.jede?'<strong>Právě na cestě</strong>'+(D.obec?' · naposledy '+esc(D.obec):''):
+    D.obec?'Auto stojí: <strong>'+esc(D.obec)+'</strong>'+(D.obec_od?' · od '+esc(kdy(new Date(D.obec_od))):''):'Poloha zatím neznámá';
+
+  const t=new Date(),dnes=dk(t),po=new Date(t);po.setHours(0,0,0,0);po.setDate(po.getDate()-((po.getDay()+6)%7));
+  const mk=dnes.slice(0,7);
+  const sum=f=>P.filter(f).reduce((x,p)=>x+p.km,0);
+  $('sD').textContent=km(sum(p=>dk(p.b)===dnes));
+  $('sT').textContent=km(sum(p=>p.b>=po));
+  const M=D.mesice||{};$('sM').textContent=km(M[mk]||0);$('sML').textContent=MES[t.getMonth()];
+
+  const keys=[];for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1);keys.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
+  const od=D.sledovano_od?new Date(D.sledovano_od):null,okey=od?od.getFullYear()+'-'+pad(od.getMonth()+1):'';
+  const show=keys.filter(k=>!okey||k>=okey),mx=Math.max(1,...show.map(k=>M[k]||0));
+  $('mes').innerHTML=show.map(k=>{const [y,m]=k.split('-');const v=M[k]||0;
+    return '<div class="row'+(k===mk?' cur':'')+'"><span>'+esc(MES[+m-1])+(y!=String(t.getFullYear())?' '+esc(y):'')+'</span><div class="bar"><i style="width:'+(v/mx*100).toFixed(1)+'%"></i></div><b>'+esc(km(v))+' km</b></div>'}).join('');
+
+  const G=new Map();P.forEach(p=>{const k=dk(p.a);if(!G.has(k))G.set(k,[]);G.get(k).push(p)});
+  const days=[...G];let lim=14;
+  const draw=()=>{if(!days.length)return;
+    $('list').innerHTML=days.slice(0,lim).map(([k,a])=>{const d=a[0].a;const tot=a.reduce((x,p)=>x+p.km,0);
+      return '<div class="day"><h3><span>'+esc(DNY[d.getDay()]+' '+fd(d))+'</span><span>'+esc(km(tot))+' km</span></h3>'+
+      a.map(p=>{const r=p.odkud&&p.kam&&p.odkud!==p.kam?p.odkud+' → '+p.kam:(p.kam||p.odkud)?(p.odkud===p.kam?'po '+p.kam:'→ '+(p.kam||p.odkud)):'—';
+        return '<div class="p"><span class="t">'+esc(p.souhrn?'souhrn':hm(p.a)+'–'+hm(p.b))+'</span><span class="r">'+esc(r)+(p.souhrn?'<small>Mac byl delší dobu offline – součet km za období do '+esc(fd(p.b)+' '+hm(p.b))+'</small>':'')+'</span><span class="k">+'+esc(km(p.km))+' km</span></div>'}).join('')+'</div>'}).join('');
+    $('more').hidden=lim>=days.length};
+  draw();$('more').addEventListener('click',()=>{lim+=14;draw()});
+  addEventListener('claude:export',e=>e.detail.setRows('#list',P.map(p=>({'Datum':fd(p.a)+p.a.getFullYear(),'Čas':hm(p.a)+'–'+hm(p.b),'Odkud':p.odkud||'','Kam':p.kam||'','Km':km(p.km),'Tachometr':p.tach??''}))));
+
+  const a=D.aktualizovano?new Date(D.aktualizovano):null;
+  $('foot').textContent=(a?'Data k '+fd(a)+' '+hm(a)+'. ':'')+(od?'Sledováno od '+fd(od)+od.getFullYear()+'. ':'')+'Stránka se obnovuje automaticky zhruba každých 15 minut.';
+}
+}
+</script>
+</body>
+</html>
